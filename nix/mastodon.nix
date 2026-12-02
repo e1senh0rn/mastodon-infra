@@ -51,7 +51,21 @@ let
     else
       throw "nixpkgs' mastodon recipe has ${toString (builtins.length matches)} arguments matching ${pattern} (${toString matches}), expected 1; update nix/mastodon.nix";
 
+  # The Gemfile's `ruby file: '.ruby-version'` needs that file next to it, and
+  # Bundler wants the exact version: give it ours, not upstream's
+  # (checks.toolchain enforces major.minor).
+  rubyVersionFile = pkgs.writeTextDir ".ruby-version" "${ruby.version}\n";
+  bundlerEnv =
+    args:
+    pkgs.bundlerEnv (
+      args
+      // {
+        extraConfigPaths = (args.extraConfigPaths or [ ]) ++ [ "${rubyVersionFile}/." ];
+      }
+    );
+
   base = pkgs.mastodon.override {
+    inherit bundlerEnv;
     srcOverride = src;
     gemset = ../mastodon/gemset.nix;
     ${recipeArg "ruby_[0-9_]+"} = ruby;
@@ -60,7 +74,7 @@ let
   };
 
   # The recipe's bundlerEnv plus `groups`; the asset build keeps the full set.
-  runtimeGems = pkgs.bundlerEnv {
+  runtimeGems = bundlerEnv {
     name = "${base.pname}-gems-${base.version}";
     inherit (base) version;
     inherit ruby;
