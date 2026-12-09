@@ -3,8 +3,8 @@ image:
   # Each chart release pins the latest image build (set by CI with
   # scripts/update-chart.sh). The image is pulled by digest when one is set;
   # the tag is then only for reading. Overriding the tag? Clear the digest.
-  tag: "v5.0.0-20261202.16"
-  digest: "sha256:ea186cc6b749d0184201f79a0e3adfc253755390d5438ff3707bc78eb4cb9406"
+  tag: "v5.0.0-20261209.19"
+  digest: "sha256:1fec710cd2d40e4699aa812299da84b728c9ffceea0116666fca0eb390105f03"
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
