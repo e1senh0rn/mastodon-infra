@@ -62,10 +62,11 @@ wait_for() {
 step() { echo "==> $*" >&2; }
 
 docker network create "$net" >/dev/null
+# mirror.gcr.io: Docker Hub rate-limits anonymous pulls from shared runner IPs.
 docker run -d --name "$db" --network "$net" \
   -e POSTGRES_USER=mastodon -e POSTGRES_PASSWORD=mastodon -e POSTGRES_DB=mastodon \
-  postgres:17-alpine >/dev/null
-docker run -d --name "$redis" --network "$net" redis:7-alpine >/dev/null
+  mirror.gcr.io/library/postgres:17-alpine >/dev/null
+docker run -d --name "$redis" --network "$net" mirror.gcr.io/library/redis:7-alpine >/dev/null
 wait_for postgres docker exec "$db" pg_isready -U mastodon
 
 step "toolchain"
