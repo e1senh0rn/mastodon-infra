@@ -53,14 +53,18 @@ let
 
   # The Gemfile's `ruby file: '.ruby-version'` needs that file next to it, and
   # Bundler wants the exact version: give it ours, not upstream's
-  # (checks.toolchain enforces major.minor).
+  # (checks.toolchain enforces major.minor). Drop the recipe's copy.
   rubyVersionFile = pkgs.writeTextDir ".ruby-version" "${ruby.version}\n";
   bundlerEnv =
     args:
     pkgs.bundlerEnv (
       args
       // {
-        extraConfigPaths = (args.extraConfigPaths or [ ]) ++ [ "${rubyVersionFile}/." ];
+        extraConfigPaths =
+          builtins.filter (path: baseNameOf (toString path) != ".ruby-version") (
+            args.extraConfigPaths or [ ]
+          )
+          ++ [ "${rubyVersionFile}/." ];
       }
     );
 
