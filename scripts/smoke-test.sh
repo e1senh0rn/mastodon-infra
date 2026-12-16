@@ -46,7 +46,8 @@ env_args=(
 )
 
 run() { docker run --rm --network "$net" "${env_args[@]}" "$image" "$@"; }
-curl_in_net() { docker run --rm --network "$net" curlimages/curl:latest -sS --max-time 10 "$@"; }
+curl_image=mirror.gcr.io/curlimages/curl:latest
+curl_in_net() { docker run --rm --network "$net" "$curl_image" -sS --max-time 10 "$@"; }
 
 wait_for() {
   local what="$1"
@@ -63,6 +64,8 @@ step() { echo "==> $*" >&2; }
 
 docker network create "$net" >/dev/null
 # mirror.gcr.io: Docker Hub rate-limits anonymous pulls from shared runner IPs.
+# Pull curl up front: wait_for would hide a failed pull as a timeout.
+docker pull -q "$curl_image" >/dev/null
 docker run -d --name "$db" --network "$net" \
   -e POSTGRES_USER=mastodon -e POSTGRES_PASSWORD=mastodon -e POSTGRES_DB=mastodon \
   mirror.gcr.io/library/postgres:17-alpine >/dev/null
