@@ -2,8 +2,8 @@ apiVersion: v2
 name: mastodon
 description: Mastodon (web, streaming, sidekiq) using the image built by this repository. PostgreSQL and Redis are not included.
 type: application
-version: "0.2.1"
-appVersion: "5.0.0"
+version: "0.2.2"
+appVersion: "5.0.2"
 home: https://github.com/e1senh0rn/mastodon-infra
 sources:
   - https://github.com/e1senh0rn/mastodon-infra
